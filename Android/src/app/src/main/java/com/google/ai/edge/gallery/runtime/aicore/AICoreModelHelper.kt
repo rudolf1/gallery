@@ -250,6 +250,7 @@ object AICoreModelHelper : LlmModelHelper {
     audioClips: List<ByteArray>,
     coroutineScope: CoroutineScope?,
     extraContext: Map<String, String>?,
+    statsListener: ((Any?) -> Unit)?,
   ) {
     val instance = model.instance as? AICoreModelInstance
     if (instance == null) {
@@ -293,6 +294,7 @@ object AICoreModelHelper : LlmModelHelper {
         input = input,
         resultListener = resultListener,
         onError = onError,
+        statsListener = statsListener,
       )
     }
   }
@@ -307,6 +309,7 @@ object AICoreModelHelper : LlmModelHelper {
     input: String,
     resultListener: ResultListener,
     onError: (message: String) -> Unit,
+    statsListener: ((Any?) -> Unit)?,
   ) {
     try {
       val request =

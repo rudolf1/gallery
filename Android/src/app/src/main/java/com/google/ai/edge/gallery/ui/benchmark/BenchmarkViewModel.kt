@@ -32,6 +32,7 @@ import com.google.ai.edge.gallery.runtime.runtimeHelper
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.benchmark
+import com.google.android.apps.aicore.aidl.InferenceEventTraceResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -145,6 +146,7 @@ constructor(
           var done = false
           var errorOccurred = false
           var timeToFirstTokenVal = -1.0
+          var resultMetadata: Any? = null
 
           try {
             val latency =
@@ -173,6 +175,7 @@ constructor(
                   },
                   coroutineScope = viewModelScope,
                   extraContext = null,
+                  statsListener = { metadata -> resultMetadata = metadata },
                 )
               }
 
@@ -185,17 +188,17 @@ constructor(
             }
 
             val outputTokens = outputText.split(Regex("\\s+")).filter { it.isNotEmpty() }.size * 1.3
-            val totalLatencyS = latency / 1000.0
-            val prefillSpeedVal =
+            var totalLatencyS = latency / 1000.0
+            var prefillSpeedVal =
               if (timeToFirstTokenVal > 0) prefillTokens / timeToFirstTokenVal else 0.0
             val decodeTimeS =
               if (timeToFirstTokenVal > 0) totalLatencyS - timeToFirstTokenVal else totalLatencyS
-            val decodeSpeedVal = if (decodeTimeS > 0) outputTokens / decodeTimeS else 0.0
+            var decodeSpeedVal = if (decodeTimeS > 0) outputTokens / decodeTimeS else 0.0
 
             prefillSpeeds.add(prefillSpeedVal)
             decodeSpeeds.add(decodeSpeedVal)
             timesToFirstToken.add(
-              if (timeToFirstTokenVal >= 0) timeToFirstTokenVal else latency / 1000.0
+              if (timeToFirstTokenVal >= 0) timeToFirstTokenVal else totalLatencyS
             )
             if (i > 0) {
               nonFirstInitTimes.add(0.0)

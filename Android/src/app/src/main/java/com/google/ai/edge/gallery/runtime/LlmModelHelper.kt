@@ -114,6 +114,7 @@ interface LlmModelHelper {
     audioClips: List<ByteArray> = listOf(),
     coroutineScope: CoroutineScope? = null,
     extraContext: Map<String, String>? = null,
+    statsListener: ((Any?) -> Unit)? = null,
   )
 
   /**

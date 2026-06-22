@@ -285,6 +285,7 @@ object LlmChatModelHelper : LlmModelHelper {
     audioClips: List<ByteArray>,
     coroutineScope: CoroutineScope?,
     extraContext: Map<String, String>?,
+    statsListener: ((Any?) -> Unit)?,
   ) {
     val instance = model.instance as? LlmModelInstance
     if (instance == null) {
